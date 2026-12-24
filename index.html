@@ -1,1176 +1,818 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="light">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistem Absensi Kehadiran</title>
-    <style>
-        :root {
-            --primary: #4f46e5;
-            --primary-hover: #4338ca;
-            --bg-color: #f3f4f6;
-            --card-bg: #ffffff;
-            --text-main: #1f2937;
-            --text-muted: #6b7280;
-            --border-color: #e5e7eb;
-            --danger: #ef4444;
-            --success: #10b981;
-            --warning: #f59e0b;
-            --info: #3b82f6;
-        }
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="Absen Nangorian — Sistem absensi kehadiran karyawan modern dengan verifikasi selfie kamera langsung, validasi lokasi GPS, monitoring real-time, dan ekspor laporan Excel/CSV.">
+    <meta name="theme-color" content="#2563eb" id="metaThemeColor">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <title>Absen Nangorian — Sistem Absensi Kehadiran</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%232563eb'/%3E%3Cpath d='M16 6l7 3v6c0 5-3.2 8.7-7 10-3.8-1.3-7-5-7-10V9l7-3z' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M12.5 16l2.3 2.3 4.7-4.8' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-        }
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./styles.css">
 
-        body {
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            display: flex;
-            justify-content: center;
-            min-height: 100vh;
-            padding: 20px 10px;
-        }
-
-        .app-container {
-            width: 100%;
-            max-width: 500px;
-            background: var(--card-bg);
-            border-radius: 16px;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-        }
-
-        /* Nav Tab */
-        .nav-tabs {
-            display: flex;
-            background: #f1f5f9;
-            padding: 4px;
-            border-radius: 10px;
-            gap: 4px;
-        }
-
-        .tab-btn {
-            flex: 1;
-            padding: 8px;
-            font-size: 13px;
-            font-weight: 600;
-            border: none;
-            background: transparent;
-            color: var(--text-muted);
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .tab-btn.active {
-            background: white;
-            color: var(--primary);
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-        }
-
-        .tab-content {
-            display: none;
-        }
-
-        .tab-content.active {
-            display: block;
-        }
-
-        /* Header Form */
-        .header-title {
-            text-align: center;
-            margin-bottom: 16px;
-        }
-
-        .header-title h4 {
-            font-size: 18px;
-            font-weight: 700;
-            color: var(--text-main);
-        }
-
-        .header-title p {
-            font-size: 12px;
-            color: var(--text-muted);
-            margin-top: 2px;
-        }
-
-        /* Form Controls */
-        .form-group {
-            margin-bottom: 14px;
-        }
-
-        .form-group label {
-            display: block;
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--text-main);
-            margin-bottom: 6px;
-        }
-
-        .form-control {
-            width: 100%;
-            padding: 10px 12px;
-            font-size: 14px;
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            outline: none;
-            background-color: #fafafa;
-            transition: border 0.2s;
-        }
-
-        .form-control:focus {
-            border-color: var(--primary);
-            background-color: #fff;
-        }
-
-        img.preview-img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .btn-submit {
-            width: 100%;
-            padding: 12px;
-            background: var(--primary);
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 14px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: background 0.2s;
-        }
-
-        .btn-submit:hover {
-            background: var(--primary-hover);
-        }
-
-        .btn-submit:disabled {
-            background: #a5b4fc;
-            cursor: not-allowed;
-        }
-
-        .msg-box {
-            margin-top: 10px;
-            padding: 10px;
-            border-radius: 8px;
-            font-size: 12px;
-            text-align: center;
-            display: none;
-        }
-
-        .msg-box.error { display: block; background: #fee2e2; color: #991b1b; }
-        .msg-box.success { display: block; background: #d1fae5; color: #065f46; }
-
-        /* Monitoring Styles */
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 6px;
-            margin-bottom: 14px;
-        }
-
-        .stat-card {
-            background: #f8fafc;
-            border: 1px solid var(--border-color);
-            padding: 8px 4px;
-            border-radius: 8px;
-            text-align: center;
-        }
-
-        .stat-card h3 {
-            font-size: 16px;
-            color: var(--primary);
-        }
-
-        .stat-card span {
-            font-size: 10px;
-            color: var(--text-muted);
-            font-weight: 600;
-        }
-
-        .filter-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-            margin-bottom: 12px;
-        }
-
-        .filter-row-top {
-            display: grid;
-            grid-template-columns: 1fr auto;
-            gap: 8px;
-            margin-bottom: 8px;
-        }
-
-        .btn-refresh {
-            padding: 8px 12px;
-            background: #e0e7ff;
-            color: var(--primary);
-            border: none;
-            border-radius: 8px;
-            font-weight: 600;
-            cursor: pointer;
-            font-size: 13px;
-            white-space: nowrap;
-        }
-
-        /* Style untuk Searchable Dropdown */
-        .searchable-dropdown {
-            position: relative;
-            margin-bottom: 8px;
-        }
-        
-        .dropdown-list {
-            position: absolute;
-            top: 100%;
-            left: 0;
-            right: 0;
-            background: #fff;
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            max-height: 200px;
-            overflow-y: auto;
-            z-index: 100;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-            display: none;
-        }
-
-        .dropdown-item {
-            padding: 10px 12px;
-            font-size: 13px;
-            cursor: pointer;
-            border-bottom: 1px solid #f1f5f9;
-        }
-
-        .dropdown-item:last-child { border-bottom: none; }
-        .dropdown-item:hover { background-color: #f8fafc; color: var(--primary); font-weight: 600; }
-
-        .user-card {
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 12px;
-            margin-bottom: 12px;
-            background: #fff;
-            position: relative;
-        }
-
-        .user-card-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            margin-bottom: 10px;
-            padding-bottom: 8px;
-            border-bottom: 1px solid #f1f5f9;
-        }
-
-        .user-info h5 {
-            font-size: 14px;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .user-info span {
-            font-size: 11px;
-            color: var(--text-muted);
-        }
-
-        .badge-status {
-            font-size: 10px;
-            font-weight: 700;
-            padding: 3px 8px;
-            border-radius: 12px;
-            text-transform: uppercase;
-        }
-
-        .badge-status.working { background: #fef3c7; color: #92400e; }
-        .badge-status.done { background: #dbeafe; color: #1e40af; }
-        .badge-status.off { background: #f3f4f6; color: #4b5563; }
-
-        .badge-late {
-            font-size: 10px;
-            padding: 2px 6px;
-            border-radius: 4px;
-            font-weight: 600;
-        }
-        .badge-late.on-time { background: #d1fae5; color: #065f46; }
-        .badge-late.late { background: #fee2e2; color: #991b1b; }
-
-        .io-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-        }
-
-        .io-box {
-            background: #f8fafc;
-            border-radius: 8px;
-            padding: 8px;
-            text-align: center;
-        }
-
-        .io-title {
-            font-size: 10px;
-            font-weight: 700;
-            padding: 2px 6px;
-            border-radius: 4px;
-            display: inline-block;
-            margin-bottom: 6px;
-        }
-
-        .io-title.in { background: #d1fae5; color: #065f46; }
-        .io-title.out { background: #fee2e2; color: #991b1b; }
-
-        .thumb-box {
-            width: 100%;
-            height: 90px;
-            background: #e2e8f0;
-            border-radius: 6px;
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 11px;
-            color: var(--text-muted);
-        }
-
-        .io-time {
-            font-size: 12px;
-            font-weight: 700;
-            margin-top: 6px;
-        }
-
-        .maps-link {
-            display: inline-block;
-            font-size: 10px;
-            color: var(--primary);
-            text-decoration: none;
-            margin-top: 4px;
-            font-weight: 600;
-        }
-
-        .maps-link:hover { text-decoration: underline; }
-
-        /* Admin Styles */
-        .admin-card {
-            background: #f8fafc;
-            border: 1px solid var(--border-color);
-            border-radius: 10px;
-            padding: 14px;
-            margin-bottom: 12px;
-        }
-
-        .admin-card h5 {
-            font-size: 14px;
-            margin-bottom: 6px;
-            color: var(--primary);
-        }
-
-        .admin-card p {
-            font-size: 12px;
-            color: var(--text-muted);
-            margin-bottom: 10px;
-        }
-
-        /* Modal Preview */
-        .modal {
-            display: none;
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.85);
-            justify-content: center;
-            align-items: center;
-            z-index: 999;
-        }
-
-        .modal img {
-            max-width: 90%;
-            max-height: 80%;
-            border-radius: 8px;
-        }
-    </style>
+    <script>
+        (function () {
+            try {
+                const saved = localStorage.getItem('nangorian_theme');
+                const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                const theme = saved || (prefersDark ? 'dark' : 'light');
+                document.documentElement.setAttribute('data-theme', theme);
+                const meta = document.getElementById('metaThemeColor');
+                if (meta) meta.setAttribute('content', theme === 'dark' ? '#0b1120' : '#2563eb');
+            } catch (e) {}
+        })();
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
 <body>
 
-<div class="app-container">
-    <!-- Navigation Tabs -->
-    <div class="nav-tabs">
-        <button class="tab-btn active" onclick="switchTab('absen')">Guest</button>
-        <button class="tab-btn" onclick="switchTab('superior')">Superior 🔒</button>
-        <button class="tab-btn" onclick="switchTab('admin')">Admin 🔒</button>
-    </div>
+<div class="app-shell">
+    <!-- Mobile Top Header -->
+    <header class="mobile-topbar">
+        <div class="brand">
+            <div class="brand-mark" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            </div>
+            <div class="brand-text">
+                <span class="brand-name">Absen Nangorian</span>
+                <span class="brand-sub" id="mobileSyncStatus">Menyambungkan server...</span>
+            </div>
+        </div>
+        <div class="topbar-actions">
+            <button type="button" class="icon-btn" id="btnRefreshMobile" onclick="fetchMasterData({ showToastOnSuccess: true })" title="Sinkronisasi data master" aria-label="Sinkronisasi data master">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+            </button>
+            <button type="button" class="icon-btn" id="btnThemeMobile" onclick="toggleTheme()" title="Ganti tema gelap/terang" aria-label="Ganti tema gelap/terang">
+                <svg class="icon theme-icon-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                <svg class="icon theme-icon-sun hidden" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            </button>
+        </div>
+    </header>
 
-    <!-- TAB 1: FORM ABSENSI -->
-    <div id="tab-absen" class="tab-content active">
-        <div class="header-title">
-            <h4>Absensi Kehadiran</h4>
-            <p>Silakan isi NIK dan lakukan verifikasi foto</p>
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar" aria-label="Navigasi utama">
+        <div class="sidebar-top">
+            <div class="brand sidebar-brand">
+                <div class="brand-mark" aria-hidden="true">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                </div>
+                <div class="brand-text">
+                    <span class="brand-name">Absen Nangorian</span>
+                    <span class="brand-sub" id="desktopSyncStatus">Menyambungkan server...</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav" aria-label="Menu aplikasi">
+                <span class="sidebar-nav-label">Menu</span>
+                <button type="button" class="sidebar-nav-item active" data-tab="absen" onclick="switchTab('absen')">
+                    <span class="sidebar-nav-item-left">
+                        <svg class="icon" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/></svg>
+                        <span>Absensi</span>
+                    </span>
+                </button>
+                <button type="button" class="sidebar-nav-item" data-tab="superior" onclick="switchTab('superior')">
+                    <span class="sidebar-nav-item-left">
+                        <svg class="icon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        <span>Monitoring</span>
+                    </span>
+                    <span class="role-lock-badge" id="superiorLockBadge">PIN</span>
+                </button>
+                <button type="button" class="sidebar-nav-item" data-tab="admin" onclick="switchTab('admin')">
+                    <span class="sidebar-nav-item-left">
+                        <svg class="icon" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+                        <span>Admin</span>
+                    </span>
+                    <span class="role-lock-badge" id="adminLockBadge">PIN</span>
+                </button>
+            </nav>
         </div>
 
-        <form id="formAbsen" onsubmit="handleAbsenSubmit(event)">
-            <div class="form-group">
-                <label>NIK Karyawan</label>
-                <input type="text" id="nikInput" class="form-control" placeholder="Masukkan NIK" required 
-                       oninput="lookupNama()" onkeyup="lookupNama()" onchange="lookupNama()" onpaste="setTimeout(lookupNama, 100)">
+        <div class="sidebar-bottom">
+            <div class="sidebar-clock" aria-live="off">
+                <div class="sidebar-clock-time" id="sidebarClockTime">--:--:--</div>
+                <div class="sidebar-clock-date" id="sidebarClockDate">Memuat tanggal...</div>
+            </div>
+            <button type="button" class="sidebar-theme-btn" id="btnThemeDesktop" onclick="toggleTheme()">
+                <span id="themeToggleLabel">Mode Gelap</span>
+                <svg class="icon theme-icon-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                <svg class="icon theme-icon-sun hidden" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- ===============================================================
+             TAB 1: FORM ABSENSI (GUEST)
+             =============================================================== -->
+        <section id="tab-absen" class="tab-content active" aria-labelledby="absenPageTitle">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title" id="absenPageTitle">Absensi Kehadiran</h1>
+                    <p class="page-subtitle">Masukkan NIK, verifikasi lokasi GPS, dan ambil selfie untuk mencatat kehadiran.</p>
+                </div>
+                <div class="page-actions">
+                    <button type="button" class="btn btn-secondary btn-sm" id="btnSyncMasterTop" onclick="fetchMasterData({ showToastOnSuccess: true })">
+                        <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                        <span>Sync Data</span>
+                    </button>
+                </div>
             </div>
 
-            <div class="form-group">
-                <label>Nama Karyawan</label>
-                <input type="text" id="namaInput" class="form-control" placeholder="Memuat data karyawan..." readonly required style="background-color: #f0fdf4;">
-            </div>
-
-            <div class="form-group">
-                <label>Tipe Absen</label>
-                <select id="tipeAbsen" class="form-control" onchange="handleTipeAbsenChange()" required>
-                    <option value="IN">Masuk (IN)</option>
-                    <option value="OUT">Keluar (OUT)</option>
-                    <option value="Day Off">Day Off (Libur)</option>
-                    <option value="Cuti">Cuti</option>
-                </select>
-            </div>
-
-            <div class="form-group" id="shiftSection">
-                <label>Shift Kerja</label>
-                <select id="shiftInput" class="form-control" required>
-                    <option value="Pagi">Pagi (Max 09:00)</option>
-                    <option value="Middle">Middle (11:15)</option>
-                    <option value="Siang">Siang (Max 14:00)</option>
-                </select>
-            </div>
-
-            <div class="form-group" id="tokoSection">
-                <label>Lokasi Toko</label>
-                <select id="tokoInput" class="form-control" required>
-                    <option value="">-- Pilih Toko --</option>
-                </select>
-            </div>
-
-            <!-- CONTAINER FOTO KAMERA LANGSUNG -->
-            <div class="form-group" id="cameraSection">
-                <label>Verifikasi Wajah (Foto)</label>
-                <div style="background: #f8fafc; border: 2px dashed var(--border-color); border-radius: 12px; padding: 20px; text-align: center;">
-                    <input type="file" id="cameraInput" accept="image/*" capture="user" style="display: none;" onchange="handlePhotoUpload(event)">
-                    
-                    <div id="placeholderFoto" style="cursor: pointer;" onclick="document.getElementById('cameraInput').click()">
-                        <div style="font-size: 32px; margin-bottom: 6px;">📸</div>
-                        <p style="font-size: 13px; font-weight: 600; color: var(--primary);">Ketuk untuk Ambil Foto</p>
-                        <p style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">Kamera akan terbuka otomatis</p>
+            <!-- Live Clock Hero Card -->
+            <div class="hero-clock-card">
+                <div class="hero-clock-left">
+                    <div class="hero-date" id="heroClockDate">Memuat hari...</div>
+                    <div class="hero-time"><span id="heroClockTime">--:--</span><span class="hero-time-zone" id="heroClockZone">WIB</span></div>
+                </div>
+                <div class="hero-clock-right">
+                    <div class="hero-status-chip" id="heroMasterChip">
+                        <span class="status-dot loading" id="heroMasterDot"></span>
+                        <span id="heroMasterText">Memuat Master...</span>
                     </div>
-
-                    <div id="previewContainer" style="display: none;">
-                        <img id="previewImg" class="preview-img" style="width: 100%; max-height: 250px; object-fit: cover; border-radius: 8px;">
-                        <button type="button" class="form-control" style="margin-top: 10px; background: #fee2e2; color: #991b1b; border: none; font-weight: 600; cursor: pointer;" onclick="resetFoto()">🔄 Ambil Ulang Foto</button>
+                    <div class="hero-status-chip" id="heroGpsChip">
+                        <span class="status-dot loading" id="heroGpsDot"></span>
+                        <span id="heroGpsText">Mencari GPS...</span>
                     </div>
                 </div>
             </div>
 
-            <div class="form-group">
-                <label>Keterangan (Opsional)</label>
-                <input type="text" id="keteranganInput" class="form-control" placeholder="Catatan opsional...">
+            <form id="formAbsen" onsubmit="handleAbsenSubmit(event)" novalidate>
+                <div class="absen-grid">
+                    <!-- Left Column: Identity, Type, Shift/Store, GPS -->
+                    <div class="absen-col">
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title-group">
+                                    <div class="card-icon">
+                                        <svg class="icon" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                                    </div>
+                                    <div>
+                                        <h2 class="card-title">Identitas &amp; Jenis Absen</h2>
+                                        <p class="card-desc">Nama terisi otomatis saat NIK ditemukan</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-row-2">
+                                <div class="form-group">
+                                    <div class="form-label-row">
+                                        <label class="form-label" for="nikInput">NIK Karyawan</label>
+                                        <span class="form-hint" id="nikLookupHint">Wajib diisi</span>
+                                    </div>
+                                    <div class="input-wrap">
+                                        <span class="input-icon" aria-hidden="true">
+                                            <svg class="icon icon-sm" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+                                        </span>
+                                        <input type="text" id="nikInput" class="form-control" placeholder="Contoh: 1001" autocomplete="off" inputmode="text" required
+                                               oninput="lookupNama()" onkeyup="lookupNama()" onchange="lookupNama()" onpaste="setTimeout(lookupNama, 80)">
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <div class="form-label-row">
+                                        <label class="form-label" for="namaInput">Nama Karyawan</label>
+                                        <span class="form-hint" id="namaStatusHint">Otomatis</span>
+                                    </div>
+                                    <div class="input-wrap">
+                                        <span class="input-icon" aria-hidden="true">
+                                            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                                        </span>
+                                        <input type="text" id="namaInput" class="form-control" placeholder="Memuat data karyawan..." readonly required>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group mt-16">
+                                <label class="form-label" for="tipeAbsen">Tipe Absen</label>
+                                <select id="tipeAbsen" class="sr-only" onchange="handleTipeAbsenChange()" required>
+                                    <option value="IN">Masuk (IN)</option>
+                                    <option value="OUT">Keluar (OUT)</option>
+                                    <option value="Day Off">Day Off (Libur)</option>
+                                    <option value="Cuti">Cuti</option>
+                                </select>
+                                <div class="tipe-grid" role="radiogroup" aria-label="Pilih tipe absensi">
+                                    <button type="button" class="tipe-option active" data-tipe="IN" role="radio" aria-checked="true" onclick="selectTipeAbsen('IN')">
+                                        <span class="tipe-badge" aria-hidden="true">
+                                            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/></svg>
+                                        </span>
+                                        <span>
+                                            <div class="tipe-label">Masuk</div>
+                                            <div class="tipe-sub">Clock In</div>
+                                        </span>
+                                    </button>
+                                    <button type="button" class="tipe-option" data-tipe="OUT" role="radio" aria-checked="false" onclick="selectTipeAbsen('OUT')">
+                                        <span class="tipe-badge" aria-hidden="true">
+                                            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+                                        </span>
+                                        <span>
+                                            <div class="tipe-label">Keluar</div>
+                                            <div class="tipe-sub">Clock Out</div>
+                                        </span>
+                                    </button>
+                                    <button type="button" class="tipe-option" data-tipe="Day Off" role="radio" aria-checked="false" onclick="selectTipeAbsen('Day Off')">
+                                        <span class="tipe-badge" aria-hidden="true">
+                                            <svg class="icon icon-sm" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+                                        </span>
+                                        <span>
+                                            <div class="tipe-label">Day Off</div>
+                                            <div class="tipe-sub">Libur</div>
+                                        </span>
+                                    </button>
+                                    <button type="button" class="tipe-option" data-tipe="Cuti" role="radio" aria-checked="false" onclick="selectTipeAbsen('Cuti')">
+                                        <span class="tipe-badge" aria-hidden="true">
+                                            <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                                        </span>
+                                        <span>
+                                            <div class="tipe-label">Cuti</div>
+                                            <div class="tipe-sub">Izin Resmi</div>
+                                        </span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="form-row-2 mt-16" id="shiftTokoRow">
+                                <div class="form-group" id="shiftSection">
+                                    <label class="form-label" for="shiftInput">Shift Kerja</label>
+                                    <select id="shiftInput" class="form-control" required>
+                                        <option value="Pagi">Pagi (Max 09:00)</option>
+                                        <option value="Middle">Middle (Max 11:15)</option>
+                                        <option value="Siang">Siang (Max 14:00)</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group" id="tokoSection">
+                                    <label class="form-label" for="tokoInput">Lokasi Toko</label>
+                                    <select id="tokoInput" class="form-control" onchange="updateGpsUI()" required>
+                                        <option value="">-- Pilih Toko --</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group mt-16">
+                                <label class="form-label" for="keteranganInput">Keterangan <span class="text-muted">(Opsional)</span></label>
+                                <input type="text" id="keteranganInput" class="form-control" placeholder="Tambahkan catatan jika diperlukan...">
+                            </div>
+                        </div>
+
+                        <!-- GPS Location Validation Card -->
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title-group">
+                                    <div class="card-icon success" id="gpsCardIcon">
+                                        <svg class="icon" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                                    </div>
+                                    <div>
+                                        <h2 class="card-title">Validasi Lokasi GPS</h2>
+                                        <p class="card-desc">Koordinat otomatis dicatat saat absen</p>
+                                    </div>
+                                </div>
+                                <button type="button" class="btn btn-secondary btn-sm" id="btnRefreshGps" onclick="getGeoLocation({ manual: true })">
+                                    <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                                    <span>Refresh</span>
+                                </button>
+                            </div>
+
+                            <div class="gps-panel" id="gpsPanel">
+                                <div class="gps-top">
+                                    <div class="gps-status-wrap">
+                                        <div class="gps-icon-circle" id="gpsPanelIcon">
+                                            <span class="spinner spinner-dark" id="gpsSpinner"></span>
+                                            <svg class="icon icon-sm hidden" id="gpsPinIcon" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                                        </div>
+                                        <div>
+                                            <div class="gps-title" id="gpsStatusTitle">Mendeteksi lokasi GPS...</div>
+                                            <div class="gps-meta" id="gpsCoordsText">Pastikan izin lokasi aktif pada browser Anda</div>
+                                        </div>
+                                    </div>
+                                    <span class="badge off" id="gpsAccuracyBadge">Menunggu</span>
+                                </div>
+
+                                <div class="gps-distance-bar hidden" id="gpsDistanceBar">
+                                    <span id="gpsDistanceLabel">Jarak dari toko</span>
+                                    <span id="gpsDistanceValue">—</span>
+                                </div>
+
+                                <div class="gps-footer-actions">
+                                    <span class="text-small text-muted" id="gpsUpdatedAt">Belum diperbarui</span>
+                                    <div style="display:flex; gap:6px; align-items:center;">
+                                        <button type="button" class="btn-link-inline hidden" id="btnCopyCoords" onclick="copyCurrentCoords()">
+                                            <svg class="icon icon-sm" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                                            <span>Salin</span>
+                                        </button>
+                                        <a href="#" target="_blank" rel="noopener" class="btn-link-inline hidden" id="linkOpenMaps">
+                                            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/></svg>
+                                            <span>Buka Maps</span>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Selfie Camera Studio + Submit -->
+                    <div class="absen-col">
+                        <div class="card" id="cameraCard">
+                            <div class="card-header">
+                                <div class="card-title-group">
+                                    <div class="card-icon">
+                                        <svg class="icon" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+                                    </div>
+                                    <div>
+                                        <h2 class="card-title">Selfie Verifikasi Wajah</h2>
+                                        <p class="card-desc">Watermark waktu &amp; koordinat ditambahkan otomatis</p>
+                                    </div>
+                                </div>
+                                <span class="badge off" id="photoStatusBadge">Belum ada foto</span>
+                            </div>
+
+                            <!-- Normal Camera Section -->
+                            <div id="cameraSection">
+                                <input type="file" id="cameraInput" accept="image/*" capture="user" class="hidden" onchange="handlePhotoUpload(event)">
+
+                                <div class="camera-stage" id="cameraStage">
+                                    <!-- Initial Placeholder -->
+                                    <div class="camera-placeholder" id="placeholderFoto">
+                                        <div class="camera-placeholder-icon">
+                                            <svg class="icon icon-xl" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+                                        </div>
+                                        <h4>Siap Ambil Selfie</h4>
+                                        <p>Gunakan kamera langsung di aplikasi atau buka kamera bawaan HP Anda.</p>
+                                        <div class="camera-placeholder-actions">
+                                            <button type="button" class="btn btn-primary btn-sm" id="btnStartCamera" onclick="startLiveCamera()">
+                                                <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m22 8-6 4 6 4V8Z"/><rect width="14" height="12" x="2" y="6" rx="2"/></svg>
+                                                <span>Buka Kamera</span>
+                                            </button>
+                                            <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('cameraInput').click()">
+                                                <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                                                <span>Kamera HP</span>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Live Stream Video -->
+                                    <video id="cameraVideo" class="camera-video hidden" autoplay playsinline muted></video>
+                                    <div class="camera-face-guide hidden" id="cameraFaceGuide" aria-hidden="true">
+                                        <div class="face-oval"></div>
+                                    </div>
+                                    <div class="camera-live-overlay hidden" id="cameraLiveOverlay">
+                                        <span class="camera-chip"><span class="live-rec-dot"></span>LIVE</span>
+                                        <span class="camera-chip" id="cameraOverlayTime">--:--:--</span>
+                                    </div>
+
+                                    <!-- Captured Photo Preview -->
+                                    <img id="previewImg" class="camera-preview-img hidden" alt="Hasil foto selfie verifikasi">
+
+                                    <!-- Flash & Loading overlays -->
+                                    <div class="camera-flash" id="cameraFlash"></div>
+                                    <div class="camera-loading hidden" id="cameraLoading">
+                                        <span class="spinner"></span>
+                                        <span id="cameraLoadingText">Mengaktifkan kamera...</span>
+                                    </div>
+                                </div>
+
+                                <!-- Live Camera Controls -->
+                                <div class="camera-controls hidden" id="liveControls">
+                                    <button type="button" class="btn-shutter" id="btnCapturePhoto" onclick="captureLivePhoto()">
+                                        <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
+                                        <span>Ambil Foto</span>
+                                    </button>
+                                    <button type="button" class="btn btn-secondary" onclick="switchCameraFacing()" title="Balik kamera" aria-label="Balik kamera">
+                                        <svg class="icon" viewBox="0 0 24 24"><path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/><path d="M13 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5"/><circle cx="12" cy="12" r="3"/><path d="m18 22-3-3 3-3"/><path d="m6 2 3 3-3 3"/></svg>
+                                    </button>
+                                    <button type="button" class="btn btn-danger-soft" onclick="stopLiveCamera()" title="Tutup kamera" aria-label="Tutup kamera">
+                                        <svg class="icon" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                                    </button>
+                                </div>
+
+                                <!-- Preview Controls -->
+                                <div class="camera-controls hidden" id="previewControls">
+                                    <button type="button" class="btn btn-danger-soft btn-full" onclick="retakePhoto()">
+                                        <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                                        <span>Ambil Ulang Selfie</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Special Status Notice (Day Off / Cuti) -->
+                            <div class="special-notice hidden" id="specialStatusNotice">
+                                <svg class="icon" viewBox="0 0 24 24" style="color: var(--primary); margin-top:2px;"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+                                <div>
+                                    <strong style="color: var(--text);">Foto tidak diperlukan</strong>
+                                    <p style="margin-top: 2px;">Untuk status <span id="specialStatusLabel">Day Off</span>, Anda tidak perlu memilih shift, lokasi toko, ataupun mengambil foto selfie.</p>
+                                </div>
+                            </div>
+
+                            <!-- Primary Submit CTA -->
+                            <div class="mt-16">
+                                <button type="submit" id="btnSubmit" class="btn-submit-hero">
+                                    <svg class="icon" id="btnSubmitIcon" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+                                    <span id="btnSubmitText">Kirim Absensi Masuk</span>
+                                </button>
+                                <div id="msgBox" class="status-banner" role="status" aria-live="polite"></div>
+                            </div>
+                        </div>
+
+                        <!-- Recent Local Activity Card -->
+                        <div class="card hidden" id="recentActivityCard">
+                            <div class="card-header">
+                                <div class="card-title-group">
+                                    <div class="card-icon success">
+                                        <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                    </div>
+                                    <div>
+                                        <h2 class="card-title">Aktivitas Terakhir di Perangkat</h2>
+                                        <p class="card-desc">Riwayat cepat pengiriman Anda</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="recent-history-list" id="recentActivityList"></div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </section>
+
+        <!-- ===============================================================
+             TAB 2: MONITORING SUPERIOR
+             =============================================================== -->
+        <section id="tab-superior" class="tab-content" aria-labelledby="superiorPageTitle">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title" id="superiorPageTitle">Monitoring Kehadiran</h1>
+                    <p class="page-subtitle">Pantau status tim, keterlambatan, foto selfie, lokasi GPS, dan unduh laporan.</p>
+                </div>
+                <div class="page-actions">
+                    <button type="button" class="btn btn-soft btn-sm" id="btnRefreshMonitoring" onclick="fetchMonitoringData({ showToastOnSuccess: true })">
+                        <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                        <span>Muat Ulang</span>
+                    </button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="lockRole('superior')">
+                        <svg class="icon icon-sm" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        <span>Kunci</span>
+                    </button>
+                </div>
             </div>
 
-            <button type="submit" id="btnSubmit" class="btn-submit">KIRIM ABSENSI</button>
-            <div id="msgBox" class="msg-box"></div>
+            <!-- Stats Summary -->
+            <div class="stats-grid" aria-label="Ringkasan statistik kehadiran">
+                <div class="stat-card">
+                    <div class="stat-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg></div>
+                    <div>
+                        <div class="stat-value" id="stat-total">0</div>
+                        <div class="stat-label">Total Hadir</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon warning"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+                    <div>
+                        <div class="stat-value" id="stat-working">0</div>
+                        <div class="stat-label">Bertugas</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon info"><svg class="icon" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+                    <div>
+                        <div class="stat-value" id="stat-done">0</div>
+                        <div class="stat-label">Selesai</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon danger"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg></div>
+                    <div>
+                        <div class="stat-value" id="stat-late">0</div>
+                        <div class="stat-label">Terlambat</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon neutral"><svg class="icon" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg></div>
+                    <div>
+                        <div class="stat-value" id="stat-off">0</div>
+                        <div class="stat-label">Cuti / Off</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Card -->
+            <div class="card filter-card">
+                <div class="filter-grid">
+                    <div class="date-range-group">
+                        <div class="form-group">
+                            <label class="form-label" for="filterTanggalStart">Dari Tanggal</label>
+                            <input type="date" id="filterTanggalStart" class="form-control" onchange="renderMonitoringList()">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="filterTanggalEnd">Sampai Tanggal</label>
+                            <input type="date" id="filterTanggalEnd" class="form-control" onchange="renderMonitoringList()">
+                        </div>
+                    </div>
+
+                    <div class="form-group searchable-dropdown">
+                        <label class="form-label" for="searchKaryawanInput">Cari Karyawan</label>
+                        <div class="input-wrap">
+                            <span class="input-icon" aria-hidden="true">
+                                <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                            </span>
+                            <input type="text" id="searchKaryawanInput" class="form-control" placeholder="Ketik nama atau NIK..." autocomplete="off"
+                                   onkeyup="filterDropdownSlicer()" onclick="showDropdownSlicer()" style="padding-right: 36px;">
+                            <button type="button" class="dropdown-clear-btn" id="btnClearKaryawan" onclick="pilihKaryawanSlicer('', '')" aria-label="Reset filter karyawan">
+                                <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                            </button>
+                        </div>
+                        <input type="hidden" id="filterKaryawanVal" value="">
+                        <div id="karyawanDropdownList" class="dropdown-list"></div>
+                    </div>
+
+                    <div class="date-range-group">
+                        <div class="form-group">
+                            <label class="form-label" for="filterToko">Toko</label>
+                            <select id="filterToko" class="form-control" onchange="renderMonitoringList()">
+                                <option value="">Semua Toko</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="filterStatus">Status</label>
+                            <select id="filterStatus" class="form-control" onchange="renderMonitoringList()">
+                                <option value="">Semua</option>
+                                <option value="WORKING">Bertugas (IN)</option>
+                                <option value="DONE">Selesai (OUT)</option>
+                                <option value="LATE">Terlambat</option>
+                                <option value="OFF">Cuti / Off</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="filter-inline-actions">
+                    <div class="filter-quick-chips">
+                        <button type="button" class="chip-btn active" data-range="today" onclick="applyDatePreset('today')">Hari Ini</button>
+                        <button type="button" class="chip-btn" data-range="7d" onclick="applyDatePreset('7d')">7 Hari</button>
+                        <button type="button" class="chip-btn" data-range="month" onclick="applyDatePreset('month')">Bulan Ini</button>
+                        <button type="button" class="chip-btn" data-range="all" onclick="applyDatePreset('all')">Semua Riwayat</button>
+                    </div>
+                    <button type="button" class="btn-link-inline" onclick="resetMonitoringFilters()">Reset Filter</button>
+                </div>
+            </div>
+
+            <!-- Export Bar -->
+            <div class="export-bar">
+                <div class="export-bar-info" id="exportSummaryText">Menampilkan 0 entri absensi</div>
+                <div class="export-bar-actions">
+                    <button type="button" class="btn btn-success-soft btn-sm" onclick="exportMonitoringReport('xlsx', 'monitoring')">
+                        <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h8M8 17h8M10 9H8"/></svg>
+                        <span>Ekspor Excel (.xlsx)</span>
+                    </button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="exportMonitoringReport('csv', 'monitoring')">
+                        <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                        <span>Ekspor CSV</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Attendance Cards Grid -->
+            <div id="monitoringList" class="monitoring-grid"></div>
+        </section>
+
+        <!-- ===============================================================
+             TAB 3: ADMIN PANEL
+             =============================================================== -->
+        <section id="tab-admin" class="tab-content" aria-labelledby="adminPageTitle">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title" id="adminPageTitle">Panel Admin</h1>
+                    <p class="page-subtitle">Kelola master data, geofence lokasi toko, dan ekspor rekap absensi.</p>
+                </div>
+                <div class="page-actions">
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="lockRole('admin')">
+                        <svg class="icon icon-sm" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        <span>Kunci</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="admin-grid">
+                <!-- Master Karyawan -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title-group">
+                            <div class="card-icon">
+                                <svg class="icon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                            </div>
+                            <div>
+                                <h2 class="card-title">Master Data Karyawan</h2>
+                                <p class="card-desc">Sinkron langsung dari Google Sheets</p>
+                            </div>
+                        </div>
+                        <span class="stat-value" id="admin-count-karyawan">0</span>
+                    </div>
+                    <button type="button" class="btn btn-soft btn-full" onclick="fetchMasterData({ showToastOnSuccess: true })">
+                        <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                        <span>Refresh Master Karyawan</span>
+                    </button>
+                </div>
+
+                <!-- Master Toko -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title-group">
+                            <div class="card-icon info">
+                                <svg class="icon" viewBox="0 0 24 24"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/></svg>
+                            </div>
+                            <div>
+                                <h2 class="card-title">Master Data Toko</h2>
+                                <p class="card-desc">Total outlet / lokasi terdaftar</p>
+                            </div>
+                        </div>
+                        <span class="stat-value" id="admin-count-toko">0</span>
+                    </div>
+                    <button type="button" class="btn btn-soft btn-full" onclick="fetchMasterData({ showToastOnSuccess: true })">
+                        <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                        <span>Sinkronisasi Toko</span>
+                    </button>
+                </div>
+
+                <!-- Admin Export Center -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title-group">
+                            <div class="card-icon success">
+                                <svg class="icon" viewBox="0 0 24 24"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>
+                            </div>
+                            <div>
+                                <h2 class="card-title">Ekspor Rekap Absensi</h2>
+                                <p class="card-desc">Unduh laporan sesuai rentang tanggal</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="date-range-group">
+                        <div class="form-group">
+                            <label class="form-label" for="adminExportStart">Dari</label>
+                            <input type="date" id="adminExportStart" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="adminExportEnd">Sampai</label>
+                            <input type="date" id="adminExportEnd" class="form-control">
+                        </div>
+                    </div>
+                    <div class="modal-actions mt-16">
+                        <button type="button" class="btn btn-primary" onclick="exportMonitoringReport('xlsx', 'admin')">
+                            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                            <span>Excel (.xlsx)</span>
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="exportMonitoringReport('csv', 'admin')">
+                            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                            <span>CSV (.csv)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Google Sheets Direct Link -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title-group">
+                            <div class="card-icon warning">
+                                <svg class="icon" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>
+                            </div>
+                            <div>
+                                <h2 class="card-title">Database Google Sheets</h2>
+                                <p class="card-desc">Kelola master karyawan &amp; log utama</p>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-small text-muted" style="margin-bottom: 14px;">Gunakan spreadsheet utama untuk menambah/mengubah data karyawan, toko, atau memeriksa backup penuh.</p>
+                    <a href="https://docs.google.com/spreadsheets" target="_blank" rel="noopener" class="btn btn-secondary btn-full">
+                        <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/></svg>
+                        <span>Buka Google Sheets</span>
+                    </a>
+                </div>
+
+                <!-- Geofence Configuration (Optional client-side override) -->
+                <div class="card admin-span-2">
+                    <div class="card-header">
+                        <div class="card-title-group">
+                            <div class="card-icon success">
+                                <svg class="icon" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                            </div>
+                            <div>
+                                <h2 class="card-title">Konfigurasi Geofence GPS Toko</h2>
+                                <p class="card-desc">Atur titik koordinat &amp; radius validasi absen (opsional, disimpan lokal di perangkat ini jika API belum mengirim koordinat)</p>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-primary btn-sm" onclick="saveGeofenceSettings()">Simpan Geofence</button>
+                    </div>
+
+                    <div class="toggle-row">
+                        <div>
+                            <div style="font-size: 13px; font-weight: 700;">Blokir Absen di Luar Radius (Mode Ketat)</div>
+                            <div class="text-small text-muted">Jika aktif, karyawan tidak dapat mengirim absen IN bila jarak melebihi radius toko yang ditentukan.</div>
+                        </div>
+                        <label class="switch" aria-label="Aktifkan mode ketat radius GPS">
+                            <input type="checkbox" id="strictGeofenceToggle" onchange="saveStrictGeofenceSetting()">
+                            <span class="switch-slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="geofence-table-wrap">
+                        <table class="geofence-table">
+                            <thead>
+                                <tr>
+                                    <th>Toko</th>
+                                    <th>Latitude</th>
+                                    <th>Longitude</th>
+                                    <th>Radius (m)</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="geofenceTableBody">
+                                <tr>
+                                    <td colspan="5" class="text-muted" style="text-align:center; padding: 18px;">Memuat daftar toko...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav class="bottom-nav" aria-label="Navigasi bawah">
+        <button type="button" class="bottom-nav-item primary-action active" data-tab="absen" onclick="switchTab('absen')">
+            <span class="nav-icon-wrap">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+            </span>
+            <span>Absen</span>
+        </button>
+        <button type="button" class="bottom-nav-item" data-tab="superior" onclick="switchTab('superior')">
+            <span class="nav-icon-wrap">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span class="lock-dot" id="superiorLockDot"></span>
+            </span>
+            <span>Monitoring</span>
+        </button>
+        <button type="button" class="bottom-nav-item" data-tab="admin" onclick="switchTab('admin')">
+            <span class="nav-icon-wrap">
+                <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                <span class="lock-dot" id="adminLockDot"></span>
+            </span>
+            <span>Admin</span>
+        </button>
+    </nav>
+</div>
+
+<!-- Custom PIN Authentication Modal -->
+<div id="pinModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pinModalTitle" onclick="handleBackdropClose(event, 'pinModal')">
+    <div class="modal-card" id="pinModalCard">
+        <div class="pin-icon-badge" aria-hidden="true">
+            <svg class="icon icon-lg" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <h2 class="pin-title" id="pinModalTitle">Verifikasi PIN</h2>
+        <p class="pin-subtitle" id="pinModalSubtitle">Masukkan PIN untuk mengakses halaman ini.</p>
+
+        <form onsubmit="submitPinAuth(event)">
+            <div class="input-wrap">
+                <input type="password" id="pinModalInput" class="form-control pin-input" inputmode="numeric" maxlength="10" placeholder="••••" autocomplete="off" required>
+                <button type="button" class="pin-toggle-btn" id="btnTogglePinVis" onclick="togglePinVisibility()" aria-label="Tampilkan atau sembunyikan PIN">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+            </div>
+            <div class="pin-error" id="pinModalError" role="alert"></div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" onclick="closePinModal()">Batal</button>
+                <button type="submit" class="btn btn-primary">Masuk</button>
+            </div>
         </form>
     </div>
+</div>
 
-    <!-- TAB 2: MONITORING SUPERIOR -->
-    <div id="tab-superior" class="tab-content">
-        <div class="header-title">
-            <h4>Monitoring Superior</h4>
-            <p>Pemantauan Kehadiran Tim</p>
+<!-- Photo Preview Lightbox Modal -->
+<div id="photoModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="photoModalTitle" onclick="handleBackdropClose(event, 'photoModal')">
+    <div class="photo-modal-card">
+        <div class="photo-modal-media">
+            <img id="modalImg" src="" alt="Pratinjau foto absensi">
         </div>
-
-        <div class="stats-grid">
-            <div class="stat-card">
-                <h3 id="stat-total">0</h3>
-                <span>Total Hadir</span>
+        <div class="photo-modal-footer">
+            <div>
+                <div style="font-size: 14px; font-weight: 700;" id="photoModalTitle">Foto Absensi</div>
+                <div class="text-small text-muted" id="photoModalMeta"></div>
             </div>
-            <div class="stat-card">
-                <h3 id="stat-working" style="color: var(--warning);">0</h3>
-                <span>Bertugas</span>
+            <div style="display:flex; gap:8px;">
+                <a href="#" target="_blank" rel="noopener" class="btn btn-soft btn-sm hidden" id="photoModalMaps">Lihat Maps</a>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal()">Tutup</button>
             </div>
-            <div class="stat-card">
-                <h3 id="stat-done" style="color: var(--info);">0</h3>
-                <span>Selesai</span>
-            </div>
-            <div class="stat-card">
-                <h3 id="stat-late" style="color: var(--danger);">0</h3>
-                <span>Telat</span>
-            </div>
-        </div>
-
-        <!-- Filter Tanggal -->
-        <div class="filter-row-top">
-            <input type="date" id="filterTanggal" class="form-control" onchange="renderMonitoringList()" title="Hapus tanggal untuk melihat riwayat lengkap">
-            <button class="btn-refresh" onclick="fetchMonitoringData()">🔄</button>
-        </div>
-        
-        <!-- Filter Karyawan Searchable (Live Search) -->
-        <div class="form-group searchable-dropdown">
-            <input type="text" id="searchKaryawanInput" class="form-control" placeholder="🔍 Ketik & Cari Nama Karyawan..." autocomplete="off" onkeyup="filterDropdownSlicer()" onclick="showDropdownSlicer()">
-            <input type="hidden" id="filterKaryawanVal" value="">
-            <div id="karyawanDropdownList" class="dropdown-list">
-                <!-- Pilihan karyawan diisi otomatis oleh JS -->
-            </div>
-        </div>
-
-        <!-- Filter Toko & Status -->
-        <div class="filter-row">
-            <select id="filterToko" class="form-control" onchange="renderMonitoringList()">
-                <option value="">Semua Lokasi Toko</option>
-            </select>
-            <select id="filterStatus" class="form-control" onchange="renderMonitoringList()">
-                <option value="">Semua Status</option>
-                <option value="WORKING">Bertugas (IN)</option>
-                <option value="DONE">Selesai (OUT)</option>
-                <option value="LATE">Terlambat</option>
-            </select>
-        </div>
-
-        <div id="monitoringList">
-            <p style="text-align: center; color: var(--text-muted); padding: 20px;">Memuat data absensi...</p>
-        </div>
-    </div>
-
-    <!-- TAB 3: ADMIN PANEL -->
-    <div id="tab-admin" class="tab-content">
-        <div class="header-title">
-            <h4>Panel Admin & Master Data</h4>
-            <p>Kelola Sistem & Master Data Karyawan</p>
-        </div>
-
-        <div class="admin-card">
-            <h5>👥 Master Data Karyawan</h5>
-            <p>Total terdaftar: <strong id="admin-count-karyawan">0</strong> Karyawan</p>
-            <button class="btn-refresh" style="width:100%;" onclick="fetchMasterData()">🔄 Refresh Master Data</button>
-        </div>
-
-        <div class="admin-card">
-            <h5>🏪 Master Data Toko</h5>
-            <p>Total terdaftar: <strong id="admin-count-toko">0</strong> Toko</p>
-            <button class="btn-refresh" style="width:100%;" onclick="fetchMasterData()">🔄 Synchronize Toko</button>
-        </div>
-
-        <div class="admin-card">
-            <h5>📊 Google Sheets Direct Link</h5>
-            <p>Untuk mengedit master karyawan/toko & melihat rekap full, buka Google Sheets utama:</p>
-            <a href="https://docs.google.com/spreadsheets" target="_blank" class="btn-submit" style="display:block; text-align:center; text-decoration:none; padding:8px;">📁 Buka Google Sheets</a>
         </div>
     </div>
 </div>
 
-<!-- Modal Large Photo -->
-<div id="photoModal" class="modal" onclick="closeModal()">
-    <img id="modalImg" src="">
-</div>
+<!-- Toast Notification Container -->
+<div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
 
-<script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz6ZmTAZf2k1SxZ_HaJkyoKWcg4Drd1M-xITITTr7aVCUHuOlRZ8bHugb-jpwZZcOap_Q/exec"; 
-
-    // PIN KEAMANAN DEFAULT
-    const PIN_SUPERIOR = "1234";
-    const PIN_ADMIN = "8888";
-
-    let isSuperiorAuthenticated = false;
-    let isAdminAuthenticated = false;
-    let isMasterDataLoaded = false;
-
-    // BATAS MAKSIMAL KETERLAMBATAN SHIFT
-    const SHIFT_LIMIT = {
-        "Pagi": "09:00",
-        "Middle": "11:15",
-        "Siang": "14:00"
-    };
-
-    let karyawanMap = {};
-    let tokoList = [];
-    let currentFotoBase64 = "";
-    let userGeoLocation = "";
-    let rawMonitoringData = [];
-
-    window.addEventListener('DOMContentLoaded', () => {
-        fetchMasterData();
-        getGeoLocation();
-        
-        // Set default tanggal ke hari ini
-        const today = new Date();
-        const yyyy = today.getFullYear();
-        const mm = String(today.getMonth() + 1).padStart(2, '0');
-        const dd = String(today.getDate()).padStart(2, '0');
-        document.getElementById('filterTanggal').value = `${yyyy}-${mm}-${dd}`;
-    });
-
-    // Menutup dropdown jika user klik di luar area
-    document.addEventListener('click', function(event) {
-        const searchInput = document.getElementById('searchKaryawanInput');
-        const dropdownList = document.getElementById('karyawanDropdownList');
-        if (searchInput && dropdownList && event.target !== searchInput && !dropdownList.contains(event.target)) {
-            dropdownList.style.display = 'none';
-        }
-    });
-
-    function switchTab(tabName) {
-        if (tabName === 'superior' && !isSuperiorAuthenticated) {
-            const pass = prompt("🔐 Masukkan PIN Superior:");
-            if (pass === PIN_SUPERIOR) {
-                isSuperiorAuthenticated = true;
-            } else {
-                alert("❌ PIN Salah!");
-                return;
-            }
-        }
-
-        if (tabName === 'admin' && !isAdminAuthenticated) {
-            const pass = prompt("🔐 Masukkan PIN Admin:");
-            if (pass === PIN_ADMIN) {
-                isAdminAuthenticated = true;
-            } else {
-                alert("❌ PIN Salah!");
-                return;
-            }
-        }
-
-        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-        document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
-
-        if (tabName === 'absen') {
-            document.querySelectorAll('.tab-btn')[0].classList.add('active');
-            document.getElementById('tab-absen').classList.add('active');
-        } else if (tabName === 'superior') {
-            document.querySelectorAll('.tab-btn')[1].classList.add('active');
-            document.getElementById('tab-superior').classList.add('active');
-            fetchMonitoringData();
-        } else {
-            document.querySelectorAll('.tab-btn')[2].classList.add('active');
-            document.getElementById('tab-admin').classList.add('active');
-        }
-    }
-
-    function handleTipeAbsenChange() {
-        const tipe = document.getElementById('tipeAbsen').value;
-        const cameraSection = document.getElementById('cameraSection');
-        const shiftSection = document.getElementById('shiftSection');
-        const tokoSection = document.getElementById('tokoSection');
-
-        const shiftInput = document.getElementById('shiftInput');
-        const tokoInput = document.getElementById('tokoInput');
-
-        if (tipe === 'OUT') {
-            shiftSection.style.display = 'none';
-            tokoSection.style.display = 'none';
-            shiftInput.removeAttribute('required');
-            tokoInput.removeAttribute('required');
-
-            cameraSection.style.display = 'block';
-            currentFotoBase64 = "";
-        } else if (tipe === 'Day Off' || tipe === 'Cuti') {
-            cameraSection.style.display = 'none';
-            shiftSection.style.display = 'none';
-            tokoSection.style.display = 'none';
-            shiftInput.removeAttribute('required');
-            tokoInput.removeAttribute('required');
-            currentFotoBase64 = "-"; 
-        } else {
-            cameraSection.style.display = 'block';
-            shiftSection.style.display = 'block';
-            tokoSection.style.display = 'block';
-            shiftInput.setAttribute('required', 'true');
-            tokoInput.setAttribute('required', 'true');
-            currentFotoBase64 = "";
-        }
-    }
-
-    function getGeoLocation() {
-        if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(
-                pos => { userGeoLocation = `${pos.coords.latitude},${pos.coords.longitude}`; },
-                err => { userGeoLocation = "Lokasi Tidak Diizinkan"; }
-            );
-        }
-    }
-
-    function handlePhotoUpload(event) {
-        const file = event.target.files[0];
-        if (!file) return;
-
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            const img = new Image();
-            img.onload = function() {
-                const canvas = document.createElement('canvas');
-                const maxWidth = 500;
-                const scale = maxWidth / img.width;
-                canvas.width = maxWidth;
-                canvas.height = img.height * scale;
-
-                const ctx = canvas.getContext('2d');
-                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-
-                const now = new Date();
-                const dateStr = now.toLocaleDateString('id-ID') + ', ' + now.toLocaleTimeString('id-ID');
-                const locationText = userGeoLocation ? `Lokasi: ${userGeoLocation}` : "Lokasi Tidak Diketahui";
-
-                ctx.fillStyle = "rgba(0, 0, 0, 0.6)";
-                ctx.fillRect(0, canvas.height - 45, canvas.width, 45);
-
-                ctx.fillStyle = "#fbbf24"; 
-                ctx.font = "bold 11px sans-serif";
-                ctx.fillText(dateStr, 10, canvas.height - 26);
-
-                ctx.fillStyle = "#ffffff"; 
-                ctx.font = "10px sans-serif";
-                ctx.fillText(locationText, 10, canvas.height - 12);
-
-                currentFotoBase64 = canvas.toDataURL('image/jpeg', 0.6);
-
-                document.getElementById('previewImg').src = currentFotoBase64;
-                document.getElementById('placeholderFoto').style.display = 'none';
-                document.getElementById('previewContainer').style.display = 'block';
-            };
-            img.src = e.target.result;
-        };
-        reader.readAsDataURL(file);
-    }
-
-    function resetFoto() {
-        currentFotoBase64 = "";
-        document.getElementById('cameraInput').value = "";
-        document.getElementById('previewContainer').style.display = 'none';
-        document.getElementById('placeholderFoto').style.display = 'block';
-    }
-
-    async function fetchMasterData() {
-        try {
-            isMasterDataLoaded = false;
-            const namaInput = document.getElementById('namaInput');
-            if (namaInput && !namaInput.value) {
-                namaInput.placeholder = "Memuat data karyawan...";
-            }
-
-            const res = await fetch(SCRIPT_URL);
-            const data = await res.json();
-
-            if (data.status === 'success') {
-                // Standarisasi NIK ke String bersih untuk menghindari mismatch
-                karyawanMap = {};
-                if (data.karyawan) {
-                    Object.keys(data.karyawan).forEach(key => {
-                        karyawanMap[String(key).trim()] = data.karyawan[key];
-                    });
-                }
-                
-                tokoList = data.toko || [];
-                isMasterDataLoaded = true;
-
-                document.getElementById('admin-count-karyawan').innerText = Object.keys(karyawanMap).length;
-                document.getElementById('admin-count-toko').innerText = tokoList.length;
-
-                const tokoSelect = document.getElementById('tokoInput');
-                const filterToko = document.getElementById('filterToko');
-                const dropdownList = document.getElementById('karyawanDropdownList');
-
-                tokoSelect.innerHTML = '<option value="">-- Pilih Toko --</option>';
-                filterToko.innerHTML = '<option value="">Semua Lokasi Toko</option>';
-                
-                dropdownList.innerHTML = `<div class="dropdown-item" onclick="pilihKaryawanSlicer('', 'Semua Karyawan')">🔄 <strong>Semua Karyawan (Reset)</strong></div>`;
-
-                tokoList.forEach(t => {
-                    tokoSelect.innerHTML += `<option value="${t.kode}">${t.kode} - ${t.nama}</option>`;
-                    filterToko.innerHTML += `<option value="${t.kode}">${t.kode} - ${t.nama}</option>`;
-                });
-
-                Object.keys(karyawanMap).forEach(nik => {
-                    const nama = karyawanMap[nik];
-                    const safeNama = nama.replace(/'/g, "\\'"); 
-                    dropdownList.innerHTML += `<div class="dropdown-item" onclick="pilihKaryawanSlicer('${nik}', '${safeNama}')"><strong>${nama}</strong> <span style="color:#6b7280; font-size:11px;">(${nik})</span></div>`;
-                });
-
-                // Trigger lookup otomatis jika user sudah terlanjur mengetik NIK saat data diproses
-                lookupNama();
-            }
-        } catch (err) {
-            console.error("Gagal mengambil master data:", err);
-            const namaInput = document.getElementById('namaInput');
-            if (namaInput) namaInput.placeholder = "Gagal memuat data (Muat ulang halaman)";
-        }
-    }
-
-    // FUNGSI AUTO-LOOKUP NIK REALTIME (FIXED)
-    function lookupNama() {
-        const nikInput = document.getElementById('nikInput');
-        const namaInput = document.getElementById('namaInput');
-
-        if (!nikInput || !namaInput) return;
-
-        const nik = String(nikInput.value).trim();
-
-        if (!nik) {
-            namaInput.value = "";
-            namaInput.placeholder = "Otomatis terisi...";
-            return;
-        }
-
-        if (!isMasterDataLoaded) {
-            namaInput.value = "";
-            namaInput.placeholder = "Sedang sinkronisasi data...";
-            return;
-        }
-
-        if (karyawanMap[nik]) {
-            namaInput.value = karyawanMap[nik];
-        } else {
-            namaInput.value = "";
-            namaInput.placeholder = "❌ NIK Tidak Ditemukan!";
-        }
-    }
-
-    // FUNGSI LIVE SEARCH DROPDOWN SUPERIOR
-    function showDropdownSlicer() {
-        document.getElementById('karyawanDropdownList').style.display = 'block';
-    }
-
-    function filterDropdownSlicer() {
-        const input = document.getElementById('searchKaryawanInput');
-        const filter = input.value.toUpperCase();
-        const div = document.getElementById('karyawanDropdownList');
-        const items = div.getElementsByClassName('dropdown-item');
-
-        div.style.display = 'block';
-
-        for (let i = 0; i < items.length; i++) {
-            const txtValue = items[i].textContent || items[i].innerText;
-            if (txtValue.toUpperCase().indexOf(filter) > -1) {
-                items[i].style.display = "";
-            } else {
-                items[i].style.display = "none";
-            }
-        }
-    }
-
-    function pilihKaryawanSlicer(nik, nama) {
-        document.getElementById('filterKaryawanVal').value = nik; 
-        document.getElementById('searchKaryawanInput').value = nama; 
-        document.getElementById('karyawanDropdownList').style.display = 'none'; 
-        renderMonitoringList(); 
-    }
-
-    async function handleAbsenSubmit(e) {
-        e.preventDefault();
-
-        const msgBox = document.getElementById('msgBox');
-        const btnSubmit = document.getElementById('btnSubmit');
-        const tipeAbsen = document.getElementById('tipeAbsen').value;
-
-        if ((tipeAbsen === 'IN' || tipeAbsen === 'OUT') && !currentFotoBase64) {
-            showMsg("Silakan ambil foto verifikasi terlebih dahulu!", "error");
-            return;
-        }
-
-        const payload = {
-            nik: document.getElementById('nikInput').value.trim(),
-            nama: document.getElementById('namaInput').value.trim(),
-            tipeAbsen: tipeAbsen,
-            shift: tipeAbsen === 'IN' ? document.getElementById('shiftInput').value : "-",
-            toko: tipeAbsen === 'IN' ? document.getElementById('tokoInput').value : "-",
-            foto: currentFotoBase64 || "-",
-            lokasi: userGeoLocation || "Online Web",
-            keterangan: document.getElementById('keteranganInput').value.trim()
-        };
-
-        try {
-            btnSubmit.disabled = true;
-            btnSubmit.innerText = "Mengirim...";
-            msgBox.className = "msg-box";
-            msgBox.style.display = "none";
-
-            const response = await fetch(SCRIPT_URL, {
-                method: 'POST',
-                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify(payload)
-            });
-
-            const result = await response.json();
-
-            if (result.status === 'success') {
-                showMsg("✅ Absensi Berhasil Disimpan!", "success");
-                setTimeout(() => { location.reload(); }, 1500);
-            } else {
-                throw new Error(result.message || "Gagal menyimpan absensi.");
-            }
-
-        } catch (err) {
-            console.error("Error submitting:", err);
-            showMsg("❌ Koneksi Terputus / Gagal Mengirim. Coba lagi!", "error");
-        } finally {
-            btnSubmit.disabled = false;
-            btnSubmit.innerText = "KIRIM ABSENSI";
-        }
-    }
-
-    async function fetchMonitoringData() {
-        const listDiv = document.getElementById('monitoringList');
-        listDiv.innerHTML = '<p style="text-align: center; color: var(--text-muted); padding: 20px;">Memuat data absensi...</p>';
-
-        try {
-            const res = await fetch(`${SCRIPT_URL}?action=getMonitoring`);
-            const data = await res.json();
-
-            if (data.status === 'success') {
-                rawMonitoringData = data.absenToday || [];
-                renderMonitoringList();
-            } else {
-                listDiv.innerHTML = '<p style="text-align: center; color: var(--danger);">Gagal memuat data.</p>';
-            }
-        } catch (err) {
-            console.error("Gagal get monitoring:", err);
-            listDiv.innerHTML = '<p style="text-align: center; color: var(--danger);">Error koneksi data monitoring.</p>';
-        }
-    }
-
-    function renderMonitoringList() {
-        const selectedToko = document.getElementById('filterToko').value;
-        const selectedDate = document.getElementById('filterTanggal').value;
-        const selectedStatus = document.getElementById('filterStatus').value;
-        const selectedKaryawan = document.getElementById('filterKaryawanVal').value;
-
-        const listDiv = document.getElementById('monitoringList');
-        listDiv.innerHTML = '';
-
-        let filtered = rawMonitoringData.filter(item => {
-            const matchToko = !selectedToko || item.toko === selectedToko;
-            const matchKaryawan = !selectedKaryawan || String(item.nik) === String(selectedKaryawan);
-            
-            let matchDate = true;
-            if (selectedDate && item.timestamp) {
-                const itemDate = new Date(item.timestamp);
-                if (!isNaN(itemDate)) {
-                    const yyyy = itemDate.getFullYear();
-                    const mm = String(itemDate.getMonth() + 1).padStart(2, '0');
-                    const dd = String(itemDate.getDate()).padStart(2, '0');
-                    const itemDateStr = `${yyyy}-${mm}-${dd}`;
-                    matchDate = (itemDateStr === selectedDate);
-                }
-            }
-
-            return matchToko && matchDate && matchKaryawan;
-        });
-
-        if (filtered.length === 0) {
-            updateStats(0, 0, 0, 0);
-            listDiv.innerHTML = '<p style="text-align: center; color: var(--text-muted); padding: 20px;">Belum ada data absensi untuk filter ini.</p>';
-            return;
-        }
-
-        const groupedUser = {};
-        filtered.forEach(item => {
-            let itemDateStr = "unknown_date";
-            if (item.timestamp) {
-                const itemDate = new Date(item.timestamp);
-                if (!isNaN(itemDate)) {
-                    const yyyy = itemDate.getFullYear();
-                    const mm = String(itemDate.getMonth() + 1).padStart(2, '0');
-                    const dd = String(itemDate.getDate()).padStart(2, '0');
-                    itemDateStr = `${yyyy}-${mm}-${dd}`;
-                }
-            }
-
-            const groupKey = `${item.nik}_${itemDateStr}`;
-
-            if (!groupedUser[groupKey]) {
-                groupedUser[groupKey] = {
-                    nik: item.nik,
-                    nama: item.nama,
-                    toko: item.toko,
-                    shift: item.shift,
-                    tanggalStr: itemDateStr,
-                    in: null,
-                    out: null,
-                    statusSpecial: null,
-                    isLate: false
-                };
-            }
-            const tipeUp = String(item.tipe).toUpperCase();
-            if (tipeUp === 'DAY OFF' || tipeUp === 'CUTI') {
-                groupedUser[groupKey].statusSpecial = item.tipe;
-            }
-            if (tipeUp === 'IN') {
-                groupedUser[groupKey].in = item;
-                groupedUser[groupKey].shift = item.shift; 
-                groupedUser[groupKey].toko = item.toko;   
-                const dIn = new Date(item.timestamp);
-                if (!isNaN(dIn)) {
-                    const timeStr = dIn.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false });
-                    const limit = SHIFT_LIMIT[item.shift] || "23:59";
-                    if (timeStr > limit) groupedUser[groupKey].isLate = true;
-                }
-            }
-            if (tipeUp === 'OUT') {
-                groupedUser[groupKey].out = item;
-                if (!groupedUser[groupKey].toko || groupedUser[groupKey].toko === "-") {
-                    groupedUser[groupKey].toko = item.toko;
-                }
-            }
-        });
-
-        let userList = Object.values(groupedUser);
-        userList.sort((a, b) => b.tanggalStr.localeCompare(a.tanggalStr));
-
-        if (selectedStatus) {
-            userList = userList.filter(u => {
-                if (selectedStatus === "WORKING") return u.in && !u.out;
-                if (selectedStatus === "DONE") return u.in && u.out;
-                if (selectedStatus === "LATE") return u.isLate;
-                return true;
-            });
-        }
-
-        let countWorking = 0;
-        let countDone = 0;
-        let countLate = 0;
-
-        userList.forEach(u => {
-            if (u.in && !u.out) countWorking++;
-            if (u.in && u.out) countDone++;
-            if (u.isLate) countLate++;
-        });
-
-        updateStats(userList.length, countWorking, countDone, countLate);
-
-        if (userList.length === 0) {
-            listDiv.innerHTML = '<p style="text-align: center; color: var(--text-muted); padding: 20px;">Tidak ada data yang sesuai dengan filter.</p>';
-            return;
-        }
-
-        userList.forEach(user => {
-            const el = document.createElement('div');
-            el.className = 'user-card';
-
-            let statusBadge = `<span class="badge-status working">Bertugas</span>`;
-            if (user.statusSpecial) {
-                statusBadge = `<span class="badge-status off">${user.statusSpecial}</span>`;
-            } else if (user.in && user.out) {
-                statusBadge = `<span class="badge-status done">Selesai</span>`;
-            }
-
-            let lateBadge = `<span class="badge-late on-time">Tepat Waktu</span>`;
-            if (user.isLate) lateBadge = `<span class="badge-late late">Terlambat</span>`;
-
-            let displayDate = "";
-            if (user.tanggalStr !== "unknown_date") {
-                const parts = user.tanggalStr.split("-");
-                displayDate = `<div style="font-size:11px; margin-bottom:4px; color:var(--text-muted);">🗓️ ${parts[2]}/${parts[1]}/${parts[0]}</div>`;
-            }
-
-            if (user.statusSpecial) {
-                el.innerHTML = `
-                    <div class="user-card-header">
-                        <div class="user-info">
-                            ${displayDate}
-                            <h5>${user.nama} ${statusBadge}</h5>
-                            <span>NIK: ${user.nik}</span>
-                        </div>
-                        <span style="font-weight:700; color:var(--primary); font-size:12px;">🏪 ${user.toko}</span>
-                    </div>
-                    <p style="text-align: center; font-size: 12px; color: var(--text-muted); padding: 10px;">Karyawan sedang dalam status ${user.statusSpecial}.</p>
-                `;
-            } else {
-                let inTimeStr = "--:--";
-                let inPhotoHtml = '<div class="thumb-box">Tanpa Foto</div>';
-                let inMapsBtn = "";
-
-                if (user.in) {
-                    const dIn = new Date(user.in.timestamp);
-                    inTimeStr = !isNaN(dIn) ? dIn.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : "Absen IN";
-
-                    if (user.in.foto && String(user.in.foto).trim() !== "" && user.in.foto !== "-") {
-                        inPhotoHtml = `<img src="${user.in.foto}" alt="Foto IN" style="width:100%; height:100%; object-fit:cover; border-radius:6px; cursor:pointer;" onclick="viewLargePhoto('${user.in.foto}')" onerror="this.outerHTML='<div class=\\'thumb-box\\'>Foto Rusak</div>'">`;
-                    }
-
-                    if (user.in.lokasi && user.in.lokasi.includes(',')) {
-                        inMapsBtn = `<a href="https://maps.google.com/?q=${user.in.lokasi}" target="_blank" class="maps-link">📌 Lokasi Maps</a>`;
-                    }
-                }
-
-                let outTimeStr = "--:--";
-                let outPhotoHtml = '<div class="thumb-box">Tanpa Foto</div>';
-                let outMapsBtn = "";
-
-                if (user.out) {
-                    const dOut = new Date(user.out.timestamp);
-                    outTimeStr = !isNaN(dOut) ? dOut.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : "Absen OUT";
-
-                    if (user.out.foto && String(user.out.foto).trim() !== "" && user.out.foto !== "-") {
-                        outPhotoHtml = `<img src="${user.out.foto}" alt="Foto OUT" style="width:100%; height:100%; object-fit:cover; border-radius:6px; cursor:pointer;" onclick="viewLargePhoto('${user.out.foto}')" onerror="this.outerHTML='<div class=\\'thumb-box\\'>Foto Rusak</div>'">`;
-                    }
-
-                    if (user.out.lokasi && user.out.lokasi.includes(',')) {
-                        outMapsBtn = `<a href="https://maps.google.com/?q=${user.out.lokasi}" target="_blank" class="maps-link">📌 Lokasi Maps</a>`;
-                    }
-                }
-
-                el.innerHTML = `
-                    <div class="user-card-header">
-                        <div class="user-info">
-                            ${displayDate}
-                            <h5>${user.nama} ${statusBadge}</h5>
-                            <span>NIK: ${user.nik} | Shift: <strong>${user.shift || '-'}</strong> | ${lateBadge}</span>
-                        </div>
-                        <span style="font-weight:700; color:var(--primary); font-size:12px;">🏪 ${user.toko || '-'}</span>
-                    </div>
-                    <div class="io-grid">
-                        <div class="io-box">
-                            <span class="io-title in">MASUK (IN)</span>
-                            <div class="thumb-box">${inPhotoHtml}</div>
-                            <div class="io-time">${inTimeStr}</div>
-                            ${inMapsBtn}
-                        </div>
-                        <div class="io-box">
-                            <span class="io-title out">KELUAR (OUT)</span>
-                            <div class="thumb-box">${outPhotoHtml}</div>
-                            <div class="io-time">${outTimeStr}</div>
-                            ${outMapsBtn}
-                        </div>
-                    </div>
-                `;
-            }
-            listDiv.appendChild(el);
-        });
-    }
-
-    function showMsg(message, type) {
-        const msgBox = document.getElementById('msgBox');
-        msgBox.innerText = message;
-        msgBox.className = "msg-box " + type;
-        msgBox.style.display = "block";
-    }
-
-    function updateStats(total, working, done, late) {
-        document.getElementById('stat-total').innerText = total;
-        document.getElementById('stat-working').innerText = working;
-        document.getElementById('stat-done').innerText = done;
-        document.getElementById('stat-late').innerText = late;
-    }
-
-    function viewLargePhoto(src) {
-        document.getElementById('modalImg').src = src;
-        document.getElementById('photoModal').style.display = 'flex';
-    }
-
-    function closeModal() {
-        document.getElementById('photoModal').style.display = 'none';
-    }
-</script>
-
+<script src="./app.js"></script>
 </body>
 </html>
